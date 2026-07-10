@@ -3,7 +3,9 @@ import Product from "../models/ProductModels.js";
 // GET ALL PRODUCTS
 export const getProducts = async (req, res) => {
   try {
-    const products = await Product.find().sort({ name: 1 });
+   const products = await Product.find()
+  .populate("category")
+  .sort({ name: 1 });
 
     res.status(200).json(products);
   } catch (error) {
