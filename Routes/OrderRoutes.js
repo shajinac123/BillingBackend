@@ -1,7 +1,7 @@
 import express from "express";
 
 import {
-  getOrders,createOrder,getOrderById,updateOrder,cancelOrder,webhook,verifyPayment
+  getOrders,createOrder,getOrderById,updateOrder,cancelOrder,webhook,verifyPayment,getSalesDashboard
 } from "../controller/OrderController.js";
 
 const router = express.Router();
@@ -20,4 +20,6 @@ router.put("/cancel/:id", cancelOrder);
 router.get("/verify/:orderId", verifyPayment);
 
 router.post("/webhook", webhook);
+
+router.get("/dashboard", getSalesDashboard);
 export default router;

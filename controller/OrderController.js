@@ -253,3 +253,98 @@ export const webhook = async (req, res) => {
 };
 
 
+//sales dashboard
+export const getSalesDashboard = async (req, res) => {
+  try {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const tomorrow = new Date(today);
+    tomorrow.setDate(today.getDate() + 1);
+
+    const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+
+    // Today's Orders
+    const todayOrders = await Order.find({
+      createdAt: {
+        $gte: today,
+        $lt: tomorrow,
+      },
+    });
+
+    const todaySales = todayOrders.reduce(
+      (sum, order) => sum + order.totalAmount,
+      0
+    );
+
+    const orders = todayOrders.length;
+
+    const productsSold = todayOrders.reduce(
+      (sum, order) =>
+        sum + order.items.reduce((qty, item) => qty + item.qty, 0),
+      0
+    );
+
+    const monthlyOrders = await Order.find({
+      createdAt: {
+        $gte: monthStart,
+      },
+    });
+
+    const monthlyRevenue = monthlyOrders.reduce(
+      (sum, order) => sum + order.totalAmount,
+      0
+    );
+
+    // Last 7 days sales
+    const salesChart = [];
+
+    for (let i = 6; i >= 0; i--) {
+      const start = new Date();
+      start.setDate(start.getDate() - i);
+      start.setHours(0, 0, 0, 0);
+
+      const end = new Date(start);
+      end.setHours(23, 59, 59, 999);
+
+      const dayOrders = await Order.find({
+        createdAt: {
+          $gte: start,
+          $lte: end,
+        },
+      });
+
+      const total = dayOrders.reduce(
+        (sum, order) => sum + order.totalAmount,
+        0
+      );
+
+      salesChart.push({
+        day: start.toLocaleDateString("en-IN", {
+          weekday: "short",
+        }),
+        sales: total,
+      });
+    }
+
+    const recentSales = await Order.find()
+      .sort({ createdAt: -1 })
+      .limit(10);
+
+    res.json({
+      success: true,
+      todaySales,
+      orders,
+      productsSold,
+      monthlyRevenue,
+      salesChart,
+      recentSales,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
