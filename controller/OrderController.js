@@ -125,7 +125,7 @@ export const createOrder = async (req, res) => {
 
         order_meta: {
           return_url:
-            "http://localhost:5173/payment-status?order_id={order_id}",
+            "http://resto.shajinac.online/payment-status?order_id={order_id}",
         },
       },
       {
